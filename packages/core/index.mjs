@@ -76,7 +76,7 @@ export const REGISTER_LABELS = {
     tier: 'Рівень',
     definition: 'Визначення',
     example: 'приклад',
-    antiPattern: 'антипатерн',
+    antiPattern: 'антиприклад',
     requirements: 'вимоги',
     why: 'чому це',
     distinctions: ['відмінність від', 'співвідношення з'],
