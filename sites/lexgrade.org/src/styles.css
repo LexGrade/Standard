@@ -134,6 +134,17 @@ main { padding: 2.875rem 4.5rem 5rem; min-width: 0; }
 .lang-switch { margin-inline-start: auto; font-family: var(--sans); font-size: .9rem; text-decoration: none; white-space: nowrap; }
 .lang-switch:hover { text-decoration: underline; }
 .lang-switch + :is(.cta, .lang-switch) { margin-inline-start: 0; }
+/* The language links read as one group: closer to each other than to the CTA. */
+.lang-switch + .lang-switch { margin-inline-start: -1rem; }
+/* Between the phone layout and a wide desktop the bar holds the nav, every
+   language, and the CTA on one row only if it sits tighter. */
+@media (min-width: 60.01rem) and (max-width: 76rem) {
+  .topbar { column-gap: 1.1rem; padding-inline: 1.25rem; }
+  .topbar .sitenav-bar { column-gap: 1rem; }
+  .topbar .sitenav-bar a, .lang-switch, .cta { font-size: .85rem; }
+  .lang-switch + .lang-switch { margin-inline-start: -.2rem; }
+  .cta { padding-inline: .8rem; }
+}
 
 /* ── Sidebar table of contents ────────────────────────────────────────────── */
 .toc { font-family: var(--sans); }

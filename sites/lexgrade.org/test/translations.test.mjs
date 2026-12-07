@@ -36,6 +36,7 @@ test('localPath prefixes translated pages and leaves English paths alone', () =>
   assert.equal(localPath('es', '/check'), '/es/check');
   assert.equal(localPath('es', '/'), '/es');
   assert.equal(localPath('ar', '/check'), '/ar/check');
+  assert.equal(localPath('uk', '/check'), '/uk/check');
 });
 
 test('every site language has a translation registered for the current edition', () => {
@@ -50,6 +51,7 @@ test('only right-to-left languages are marked rtl', () => {
   assert.equal(dirOf('en'), 'ltr');
   assert.equal(dirOf('es'), 'ltr');
   assert.equal(dirOf('ar'), 'rtl');
+  assert.equal(dirOf('uk'), 'ltr');
   assert.ok(!/ dir=/.test(renderAbout().slice(0, 40)));
   assert.match(renderAbout({ lang: 'ar' }), /^<!doctype html>\n<html lang="ar" dir="rtl">/);
 });

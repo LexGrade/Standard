@@ -35,6 +35,12 @@
         "http://localhost:8080/ar/techniques/uncharacterized-omission",
         "http://localhost:8080/ar/check",
         "http://localhost:8080/ar/about",
+        "http://localhost:8080/uk",
+        "http://localhost:8080/uk/standard",
+        "http://localhost:8080/uk/techniques",
+        "http://localhost:8080/uk/techniques/uncharacterized-omission",
+        "http://localhost:8080/uk/check",
+        "http://localhost:8080/uk/about",
         "http://localhost:8080/404.html"
     ],
     "ignore": [

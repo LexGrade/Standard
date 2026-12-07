@@ -162,7 +162,7 @@ writeFileSync(resolve(OUT, 'llms-full.txt'), renderLlmsFull(bundle));
 // numbers, and technique slugs are the English ones, so /es/standard#lgs-3.5
 // and /es/techniques/<slug> point at the same thing as their English pages.
 // The audience line that opens §9, per language (dropped on /check, as above).
-const QUICK_START_AUDIENCE = { es: /^Para quienes no son abogados\.\s*/, ar: /^لغير المحامين\.\s*/ };
+const QUICK_START_AUDIENCE = { es: /^Para quienes no son abogados\.\s*/, ar: /^لغير المحامين\.\s*/, uk: /^Для тих, хто не є юристом\.\s*/ };
 const translations = new Map();
 for (const lang of LANGS.filter((l) => l !== DEFAULT_LANG)) {
   const tStandard = loadStandard(lang);

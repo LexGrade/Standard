@@ -10,10 +10,10 @@
 // site had a second language; tests hold them in place.
 
 export const DEFAULT_LANG = 'en';
-export const LANGS = ['en', 'es', 'ar'];
+export const LANGS = ['en', 'es', 'ar', 'uk'];
 
 /** The name a language switch link shows for each language, in that language. */
-export const LANG_NAMES = { en: 'English', es: 'Español', ar: 'العربية' };
+export const LANG_NAMES = { en: 'English', es: 'Español', ar: 'العربية', uk: 'Українська' };
 
 /** Languages written right to left. Their pages carry dir="rtl". */
 const RTL_LANGS = new Set(['ar']);
@@ -341,7 +341,130 @@ const ar = {
   },
 };
 
-const STRINGS = { en, es, ar };
+// Ukrainian nouns take one of three forms after a number (1 бал, 2 бали,
+// 5 балів), so counted phrases pick the form from the number. The apostrophe
+// inside Ukrainian words is U+02BC (ʼ), which is a letter and never a quote.
+const ukPlural = (n, one, few, many) => {
+  const a = Math.abs(Number(n)) % 100;
+  const b = a % 10;
+  if (a > 10 && a < 20) return many;
+  if (b === 1) return one;
+  if (b >= 2 && b <= 4) return few;
+  return many;
+};
+const UK_NUMBERS = ['нуль', 'один', 'два', 'три', 'чотири', 'пʼять', 'шість', 'сім', 'вісім', 'девʼять', 'десять', 'одинадцять', 'дванадцять'];
+/** "вісім" (or "14") → "вісім принципів": the spelled count with its noun. */
+const ukPrinciples = (word) => {
+  const i = UK_NUMBERS.indexOf(word);
+  return `${word} ${ukPlural(i < 0 ? word : i, 'принцип', 'принципи', 'принципів')}`;
+};
+const ukCriteria = (n) => `${n} ${ukPlural(n, 'оцінюваний критерій', 'оцінювані критерії', 'оцінюваних критеріїв')}`;
+const ukPoints = (n) => `${n} ${ukPlural(n, 'бал', 'бали', 'балів')}`;
+const ukTechniques = (n) => `${n} ${ukPlural(n, 'названий прийом', 'названі прийоми', 'названих прийомів')}`;
+
+const uk = {
+  skip: 'Перейти до основного вмісту',
+  tocLabel: 'Зміст',
+  homeAria: 'LexGrade — головна сторінка',
+  navAria: 'Розділи Стандарту',
+  sections: 'Розділи',
+  secondaryAria: 'Додаткова навігація',
+  footerMeta: 'LexGrade: відкрита методологія, ліцензія CC-BY-SA 4.0. &copy; LexGrade.',
+  footerNote:
+    'Це не юридична консультація. LexGrade не надає жодних повноважень; перевіряйте кожне посилання, перш ніж подавати документ до суду.',
+  translationNote:
+    'Машинний переклад українською, який ще не перевірив перекладач. Переважну силу має англійський текст; якщо ви знайшли помилку, напишіть на <a href="mailto:hello@lexgrade.org?subject=Correction">hello@lexgrade.org</a>.',
+  foundError: (editUrl, issuesUrl) =>
+    `Знайшли помилку? <a href="${editUrl}">Відредагуйте цю сторінку на GitHub</a> або <a href="${issuesUrl}">створіть issue</a>.`,
+  numberWords: UK_NUMBERS,
+  pages: {
+    home: { label: 'Головна', og: { title: 'Відкритий стандарт оцінювання судових клопотань.', subtitle: 'Принципи, ваги та етичний фільтр, опубліковані повністю' } },
+    standard: { label: 'Стандарт', og: { title: 'Стандарт LexGrade', subtitle: 'Відкритий інструмент оцінювання якості юридичних текстів' } },
+    techniques: { label: 'Прийоми', og: { title: 'Реєстр прийомів', subtitle: 'Названі прийоми представництва в суді, інформативне доповнення' } },
+    about: { label: 'Про LexGrade', og: { title: 'Про LexGrade', subtitle: 'Спирається на реальну практику подання клопотань' } },
+    check: { label: 'Перевірте клопотання', og: { title: 'Як перевірити своє клопотання', subtitle: 'Для тих, хто звертається до суду без адвоката' } },
+    contribute: { label: 'Долучитися', og: { title: 'Долучайтеся до LexGrade', subtitle: 'Відкритий спільний стандарт: допоможіть його вдосконалити' } },
+    references: { label: 'Джерела', og: { title: 'Джерела та впливи', subtitle: 'На що спирається LexGrade, із повним зазначенням авторства' } },
+  },
+  standard: {
+    name: 'Стандарт LexGrade',
+    roles: { precondition: 'Передумова', weighted: 'Зважений', gate: 'Фільтр' },
+    deduction: (points) => `<strong>Відрахування:</strong> ${ukPoints(points)} за кожен випадок`,
+    addedIn: (v) => `Додано у v${v}.`,
+    source: 'Джерело: ',
+    permalinkTo: 'Постійне посилання на ',
+    p1Fallback:
+      'Процесуальна доброчесність — це передумова, яку заявник виконує відповідно до правил суду. LGS її не оцінює; оцінювані критерії починаються з LGS 2.1.',
+    noCriteria: 'Для цього принципу немає оцінюваних критеріїв.',
+    levelRows: { composite: 'Зведений бал', gate: 'Фільтр', precondition: 'Передумова' },
+    levelsHeading: 'Рівні відповідності',
+    levelsNote:
+      'Клопотання відповідає Стандарту на рівні «Експертний», «Компетентний» або «Незадовільний». Заява стосується конкретної версії документа і не поширюється на його редакції: кожну з них треба оцінювати заново.',
+    cap: (n) => `<strong>Стеля:</strong> ${n}. Жодне клопотання не отримує вищого бала.`,
+    weightsCaption: (total) => `Зважені принципи (разом: ${ukPoints(total)})`,
+    weightsHeaders: ['Принцип', 'Вага'],
+    gradeCaption: 'Шкала оцінок',
+    gradeHeaders: ['Літера', 'Діапазон', 'Відповідність'],
+    compositeHeading: 'Зведений бал',
+    claimsHeading: 'Заяви про відповідність',
+    claimsNote:
+      'Заява про відповідність стосується конкретної версії документа і робиться для одного клопотання в тому вигляді, у якому його оцінено; вона не поширюється на редакції, які треба оцінювати заново.',
+    wellFormed: 'Правильно складена заява про відповідність LexGrade містить усе з переліченого:',
+    asserts: '<strong>Заява стверджує:</strong>',
+    disclaims: '<strong>Заява <em>не</em> стверджує:</strong>',
+    demotionCaption: 'Автоматичні пониження: застосовуються незалежно від зведеного бала',
+    demotionHeaders: ['Умова', 'Результат'],
+    description: (title, principleWord, critCount, license) =>
+      `${title}: відкритий інструмент оцінювання юридичних текстів. ${ukPrinciples(principleWord)}, ${ukCriteria(critCount)}, ${license}.`,
+    subhead: (scope, principleWord, critCount) =>
+      `Відкритий інструмент оцінювання: ${ukPrinciples(principleWord)} і ${ukCriteria(critCount)}, на кожен із яких можна послатися окремо. Сфера застосування: ${scope}.`,
+    sotdSummary: 'Статус цього документа',
+    thisVersion: 'Ця версія',
+    currentEdition: (v) => `v${v} (чинна опублікована редакція), у перекладі`,
+    machineReadable: 'Машиночитний формат',
+    sourceRepo: 'Репозиторій',
+    calibratedTo: 'Відкалібровано за',
+    calibratedToValue: '<span lang="en">CPLR &amp; the Uniform Civil Rules (22 NYCRR Part 202)</span>',
+    citationsVerified: 'Посилання перевірено',
+    citationsVerifiedNote: '(переконайтеся, що положення досі чинні)',
+    license: 'Ліцензія',
+    licenseNote: '(вміст)',
+    citeAs: 'Як цитувати',
+    copy: { copy: 'Копіювати', copied: 'Скопійовано ✓', label: 'Скопіювати цитату' },
+    sotdNote:
+      'Цей Стандарт не затверджений жодним судом, адвокатським обʼєднанням чи державним органом. Самостійно перевіряйте кожне правове посилання, перш ніж подавати документ до суду, зокрема й посилання в самому Стандарті. Ця сторінка є перекладом: переважну силу має англійський текст. Джерелом цього перекладу є текст у форматі markdown, доступний за адресою <code>/uk/llms-full.txt</code>. Цю сторінку і <code>/api/v1/standard.uk.json</code> згенеровано зі структурованої копії.',
+    abstractHeading: 'Анотація',
+    abstract: (principleWord, critCount, scope) =>
+      `Стандарт LexGrade (LGS) — це відкритий інструмент оцінювання якості юридичних текстів. Він визначає ${ukPrinciples(principleWord)} і ${ukCriteria(critCount)}; сфера, за якою його відкалібровано: ${scope}. На кожен критерій можна послатися окремо. Оцінка відповідності — це зважений зведений бал, а етичний фільтр означає оцінку «Незадовільний» за будь-яке вигадане (галюциноване) посилання.`,
+    footer: (editUrl, issuesUrl) =>
+      `Знайшли помилку? <a href="${editUrl}">Відредагуйте цю сторінку на GitHub</a> або <a href="${issuesUrl}">створіть issue</a>. Зміни по суті проходять через issue з позначкою <code>rfc:</code>.`,
+  },
+  techniques: {
+    heading: 'Реєстр прийомів LexGrade',
+    subhead: (count, jsonUrl, llmsUrl) =>
+      `${ukTechniques(count)} представництва в суді, про які звітують поруч зі зведеним балом і які ніколи його не змінюють. Повний довідник також доступний у форматі <a href="${jsonUrl}">JSON</a> і в <a href="${llmsUrl}">llms-full.txt</a>.`,
+    calloutAria: 'Як читати цей реєстр',
+    callout: `<p><strong>Спершу прочитайте це.</strong> Реєстр описує ремесло. Кожен названий прийом — це вияв ясності, дисципліни чи підготовки, завдяки якому завантаженому суду легко ухвалити рішення щодо найсильнішої <em>чесної</em> версії справи. Якщо прийом вимагав би поступитися відвертістю перед судом або чесністю щодо протилежної сторони, Стандарт вважає його вадою.</p>
+    <p>Жоден прийом не є обовʼязковим для жодної оцінки, і клопотання може отримати A+ без жодного з них. Реєстр ставить інше запитання: що робить експертне представництво такого, чого не робить компетентне?</p>`,
+    uncategorized: 'Без категорії',
+    docTitle: (version) => `Стандарт LexGrade v${version} — Реєстр прийомів`,
+    description: (count) =>
+      `Реєстр прийомів LexGrade: ${ukTechniques(count)} представництва в суді. Інформативне доповнення до Стандарту. CC-BY-SA 4.0.`,
+    partOfSpeech: (category, tier) => `Прийом · категорія «${category}»${tier ? ` · Рівень ${tier}` : ''}`,
+    definition: 'Визначення',
+    example: 'Приклад',
+    antiPattern: 'Антипатерн',
+    requirements: 'Вимоги',
+    howItDiffers: 'Чим відрізняється',
+    all: '← Усі прийоми',
+    pageTitle: (name) => `${name} — Реєстр прийомів LexGrade`,
+    fallbackDescription: (name) => `${name}: названий прийом представництва в суді з Реєстру прийомів LexGrade. CC-BY-SA 4.0.`,
+    ogSubtitle: 'Реєстр прийомів LexGrade',
+    ogIndexSubtitle: (count, categories) => `${ukTechniques(count)} представництва в суді; категорій: ${categories}`,
+  },
+};
+
+const STRINGS = { en, es, ar, uk };
 
 /** The string table for a language (English when the language is unknown). */
 export function strings(lang) {
@@ -600,8 +723,131 @@ ${quickStartHtml}
   }),
 };
 
+// Ukrainian reads left to right; English terms inside it are marked lang="en".
+const pu = (path) => localPath('uk', path);
+const EN_LTR = (text) => `<span lang="en">${text}</span>`;
+
+export const PAGES_UK = {
+  home: ({ standardVersion, principleCount, criteriaCount, techniqueVersion, techniqueCount }) => ({
+    docTitle: 'LexGrade — Відкрите оцінювання якості юридичних текстів',
+    description:
+      'Відкритий стандарт оцінювання судових клопотань (motions): принципи, ваги та відрахування, опубліковані повністю. CC-BY-SA 4.0.',
+    body: `  <header class="home-hero">
+    <h1 class="home-title">Відкритий стандарт оцінювання судових клопотань.</h1>
+    <p class="subhead">Його принципи, ваги та відрахування опубліковано повністю.</p>
+    <p class="home-check">Звертаєтеся до суду без адвоката? <a href="${pu('/check')}">Перевірте своє клопотання ${ARROW}</a> LexGrade не є юридичною консультацією.</p>
+    <p class="callout home-evidence">Відвертість перед судом — передусім. Одне вигадане посилання коштує 20 балів і робить клопотання «Незадовільним», хай який у нього бал.</p>
+  </header>
+  <nav class="home-cards" aria-label="Стандарт і Реєстр прийомів">
+    <a class="home-card" href="${pu('/standard')}">
+      <h2 class="home-card__title">Стандарт LexGrade <span class="home-card__v">v${standardVersion}</span></h2>
+      <p class="home-card__desc">${principleCount} ${ukPlural(principleCount, 'принцип', 'принципи', 'принципів')} і ${ukCriteria(criteriaCount)}, на кожен із яких можна послатися окремо.</p>
+      <span class="home-card__cta">Читати Стандарт ${ARROW}</span>
+    </a>
+    <a class="home-card" href="${pu('/techniques')}">
+      <h2 class="home-card__title">Реєстр прийомів <span class="home-card__v">v${techniqueVersion}</span></h2>
+      <p class="home-card__desc">${ukTechniques(techniqueCount)} представництва в суді. Вони необовʼязкові й ніколи не змінюють бал.</p>
+      <span class="home-card__cta">Переглянути прийоми ${ARROW}</span>
+    </a>
+  </nav>
+  <p class="home-note">Критерії взято з практики подання клопотань у судах штату Нью-Йорк і федеральних судах. <a href="${pu('/about')}">Про LexGrade ${ARROW}</a></p>
+  <aside class="home-invite" aria-label="Долучитися">
+    <p class="home-invite__lead">Якщо ви ведете справи в суді, допоможіть удосконалити Стандарт.</p>
+    <a class="home-invite__link" href="${pu('/contribute')}">Долучайтеся до LexGrade ${ARROW}</a>
+  </aside>`,
+  }),
+
+  about: ({ repo }) => ({
+    title: 'Про LexGrade',
+    subhead: 'Відкритий стандарт оцінювання юридичних текстів.',
+    docTitle: 'Про LexGrade',
+    description:
+      'LexGrade — відкритий стандарт оцінювання юридичних текстів, що спирається на практику подання клопотань у судах штату Нью-Йорк і федеральних судах. CC-BY-SA 4.0.',
+    aria: 'Про LexGrade',
+    body: `    <p>Критерії LexGrade взято з практики подання клопотань у судах штату Нью-Йорк і федеральних судах. Вихідна думка така: завдання процесуального документа — спонукати суд діяти.</p>
+    <h2>Для кого це</h2>
+    <p>LexGrade призначений для кожного, хто пише клопотання (${EN_LTR('motion')}), зокрема для людей, які звертаються до суду без адвоката. Стандарт показує — так, що це може перевірити будь-хто, — чим клопотання, за яким суд може ухвалити рішення, відрізняється від клопотання, за яким не може. Реєстр прийомів дає назви тому, що досвідчені учасники судових процесів роблять інтуїтивно. Жоден із них не обіцяє виграшу справи.</p>
+    <h2>Статус</h2>
+    <p>Стандарт відкалібровано за практикою подання клопотань у Верховному суді штату Нью-Йорк (${EN_LTR('New&nbsp;York State Supreme Court')}). Його критерії та ваги не проходили незалежної перевірки. Правові посилання звіряють з офіційними джерелами, а дату перевірки зазначено в Стандарті. Метод спирається на наукові праці, перелічені в розділі <a href="${pu('/references')}">Джерела</a>.</p>
+    <h2>Обмеження</h2>
+    <p>LexGrade <strong>не</strong> затверджений жодним судом, адвокатським обʼєднанням чи державним органом, не надає жодних повноважень, і ніщо з наведеного тут не є юридичною консультацією. Самостійно перевіряйте кожне правове посилання, перш ніж подавати документ до суду, зокрема й посилання в самому Стандарті.</p>
+    <p><a href="${pu('/standard')}">Стандарт</a> і <a href="${pu('/techniques')}">Реєстр прийомів</a> поширюються за ліцензією CC-BY-SA 4.0, а рішення щодо них ухвалюють відкрито. Будь-хто може користуватися ними, перевіряти їх або <a href="${pu('/contribute')}">вдосконалювати</a>.</p>
+    <h2>Виправлення</h2>
+    <p>Щоб повідомити про змінене правило, хибне посилання чи застарілий факт, <a href="${repo}/issues/new?template=correction.yml">створіть запит на виправлення</a> або напишіть на <a href="mailto:hello@lexgrade.org?subject=Correction">hello@lexgrade.org</a>. Повідомлення надходять до Робочої групи LexGrade, і їх отримання підтверджують протягом 14 днів. Фактичні помилки виправляють у чинній редакції та фіксують у журналі змін. Зміни в тому, чого вимагає критерій, проходять публічну процедуру RFC. Дивіться <a href="${repo}/blob/main/commons/GOVERNANCE.md#corrections" hreflang="en">політику виправлень</a> (англійською).</p>`,
+  }),
+
+  check: ({ version, quickStartHtml }) => ({
+    title: 'Як перевірити своє клопотання',
+    subhead: 'Для тих, хто звертається до суду без адвоката.',
+    docTitle: 'Як перевірити своє клопотання — LexGrade',
+    description:
+      'Як перевірити клопотання (motion) за Стандартом LexGrade, якщо ви звертаєтеся до суду без адвоката. Це не юридична консультація.',
+    aria: 'Як перевірити клопотання',
+    body: `    <h2>Перш ніж подавати</h2>
+    <p>Клопотання (${EN_LTR('motion')}) — це документ, яким ви просите суддю щось вирішити або щось наказати у вашій справі. У судах Нью-Йорка документи подають англійською.</p>
+    <ol>
+      <li>Спершу виконайте правила суду щодо подання документів, наприклад щодо повідомлення про клопотання (${EN_LTR('notice of motion')}) і підтвердження вручення (${EN_LTR('proof of service')}). LexGrade їх не охоплює.</li>
+      <li>Порівняйте свій проєкт із кожним принципом у таблиці. Кожен принцип веде до своїх вимог у Стандарті.</li>
+      <li>Знайдіть кожну справу і кожен закон, на які ви посилаєтеся, і переконайтеся, що там сказано саме те, що ви стверджуєте. Інструменти штучного інтелекту вигадують справи, і суди вже карали людей за посилання на них.</li>
+    </ol>
+    <h2>Вісім принципів</h2>
+    <div class="quick-start wide-tables">
+    <p>Із §9 Стандарту LexGrade v${version}</p>
+${quickStartHtml}
+    </div>
+    <h2>Чого він не може</h2>
+    <p>LexGrade не є юридичною консультацією і не може передбачити рішення суду. Його написано для Верховного суду штату Нью-Йорк (${EN_LTR('New&nbsp;York State Supreme Court')}); в інших судах правила інші.</p>
+    <h2>Щось незрозуміло?</h2>
+    <p>Напишіть на <a href="mailto:contribute@lexgrade.org?subject=Unclear">contribute@lexgrade.org</a> і скажіть, що саме.</p>`,
+  }),
+
+  contribute: ({ repo }) => ({
+    title: 'Допоможіть створювати стандарт',
+    subhead: 'Як запропонувати зміни до Стандарту.',
+    docTitle: 'Долучитися — LexGrade',
+    description:
+      'Допоможіть удосконалити LexGrade: пропонуйте критерії, калібруйте нові юрисдикції, давайте назви прийомам. Відкритий стандарт, CC-BY-SA 4.0.',
+    aria: 'Як долучитися',
+    body: `    <h2>Чим ви можете допомогти</h2>
+    <ul>
+      <li><strong>Запропонуйте критерій або заперечте проти наявного.</strong> Якщо якийсь критерій хибний, неповний або має невідповідну вагу, наведіть свої аргументи.</li>
+      <li><strong>Відкалібруйте юрисдикцію.</strong> Допоможіть поширити Стандарт за межі практики подання клопотань у Верховному суді штату Нью-Йорк.</li>
+      <li><strong>Дайте назву прийому.</strong> Якщо ви користуєтеся прийомом, якого немає в Реєстрі прийомів, додайте його.</li>
+    </ul>
+    <h2>Як вносять зміни</h2>
+    <p>Зміни по суті починаються з публічної пропозиції <code>rfc:</code>, їх ухвалюють за загальної згоди і публікують у редакції з номером версії, де зазначено всіх, хто зробив внесок.</p>
+    <h2>Два способи почати</h2>
+    <p><strong>На GitHub.</strong> Створіть <a href="${repo}/issues/new">issue з позначкою rfc:</a> або прочитайте <a href="${repo}/blob/main/.github/CONTRIBUTING.md" hreflang="en">настанови для учасників</a> (англійською).</p>
+    <p><strong>Електронною поштою.</strong> Надішліть короткого листа на <a href="mailto:contribute@lexgrade.org">contribute@lexgrade.org</a>. Він стане пропозицією із зазначенням вашого авторства.</p>
+    <p class="note">LexGrade не надає жодних повноважень, і ніщо з наведеного тут не є юридичною консультацією. Участь у проєкті не створює відносин адвоката з клієнтом і жодних професійних обовʼязків.</p>`,
+  }),
+
+  references: () => ({
+    title: 'Джерела та впливи',
+    subhead: 'Критерії та ваги належать LexGrade. Метод спирається на праці, зазначені тут.',
+    docTitle: 'Джерела — LexGrade',
+    description:
+      'Наукові праці, на які спирається метод рубрик LexGrade, і правові джерела, за якими його відкалібровано. CC-BY-SA 4.0.',
+    aria: 'Джерела та впливи',
+    body: `    <h2>Наукові праці</h2>
+    <p>Метод рубрик LexGrade (зважені складники, значення балів зі стелею та описові рівні виконання) переносить на практику подання клопотань дослідження з оцінювання юридичного письма, зокрема:</p>
+    <ul>
+      <li lang="en">Jessica Clark &amp; Christy DeSanctis, <em>Toward a Unified Grading Vocabulary: Using Rubrics in Legal Writing Courses</em>, 63 J. Legal Educ. 3 (2013).</li>
+    </ul>
+    <p>Тут не відтворено жодного тексту рубрик чи додатків із названої праці; LexGrade формулює свої критерії власними словами.</p>
+    <h2>Емпірична основа</h2>
+    <p>Дані про галюцинації в обґрунтуванні етичного фільтра Стандарту взято з:</p>
+    <ul>
+      <li><span lang="en">Matthew Dahl, Varun Magesh, Mirac Suzgun &amp; Daniel E. Ho, <em>Large Legal Fictions: Profiling Legal Hallucinations in Large Language Models</em>, 16 J. Legal Analysis 64 (2024)</span>, <a href="https://doi.org/10.1093/jla/laae003">doi:10.1093/jla/laae003</a>. У дослідженні виміряно частку галюцинацій у відповідях моделей на запитання про справи федеральних судів, які можна перевірити: 58% у ChatGPT-4 і до 88% у Llama 2.</li>
+    </ul>
+    <h2>Правові джерела для калібрування</h2>
+    <p>Калібрування звіряють із ${EN_LTR('New York Civil Practice Law and Rules')} (CPLR) та ${EN_LTR('Uniform Civil Rules for the Supreme and County Courts')} (22 NYCRR Part 202).</p>
+    <p class="note">Те, що LexGrade спирається на джерело, не означає, що це джерело підтримує LexGrade. LexGrade не надає жодних повноважень, і ніщо з наведеного тут не є юридичною консультацією. Щоб повідомити про неправильно використане джерело або джерело без зазначення авторства, дивіться розділ <a href="${pu('/contribute')}">Долучитися</a>.</p>`,
+  }),
+};
+
 /** The narrative pages of each translated language, by language. */
-export const TRANSLATED_PAGES = { es: PAGES_ES, ar: PAGES_AR };
+export const TRANSLATED_PAGES = { es: PAGES_ES, ar: PAGES_AR, uk: PAGES_UK };
 
 /** The header lines of a translation's /<lang>/llms-full.txt. */
 export const LLMS_HEADERS = {
@@ -626,5 +872,16 @@ export const LLMS_HEADERS = {
     `> المصدر المعتمد القابل للتصفح: ${origin}/ar/standard`,
     '',
     'الوثائق التالية، بالترتيب: معيار LexGrade وسجل الأساليب.',
+  ],
+  uk: (version, origin) => [
+    '# LexGrade — Повна методологія (переклад українською)',
+    '',
+    '> Повна відкрита методологія LexGrade в перекладі, обʼєднана в один файл для агентів.',
+    '> Це переклад. Переважну силу має англійський текст: https://lexgrade.org/llms-full.txt',
+    '> Ліцензія CC-BY-SA 4.0. (C) 2026 LexGrade.',
+    `> Як цитувати: "LexGrade Standard v${version}, LexGrade (lexgrade.org), CC-BY-SA 4.0."`,
+    `> Канонічне джерело для перегляду: ${origin}/uk/standard`,
+    '',
+    'Нижче за порядком наведено документи: Стандарт LexGrade і Реєстр прийомів.',
   ],
 };
