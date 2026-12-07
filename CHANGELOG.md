@@ -35,6 +35,22 @@ Changes accepted for the next edition accumulate here. Propose changes via an
   says that correction reports go to the Working Group and are acknowledged
   within 14 days.
 
+### Added — Ukrainian translation
+- **The whole site in Ukrainian at `/uk`.** Every page has a Ukrainian
+  counterpart at the same path under `/uk`, with the same anchors and
+  technique slugs as the English pages. Counted phrases ("2 бали", "47
+  оцінюваних критеріїв") take the noun form the number calls for.
+- **The Standard and the Technique Register in Ukrainian**, in
+  `commons/standard/translations/uk/`: `LexGrade_Standard_v1.1.uk.md`,
+  `Technique_Register_v1.0.uk.md`, and the string overlay
+  `lgs-criteria.uk.yaml`. Also served as `/uk/llms-full.txt`,
+  `/api/v1/standard.uk.json`, and `/api/v1/techniques.uk.json`. Numbers, ids,
+  and citations are the English catalog's.
+- **Review status.** The Ukrainian text is a machine translation that no human
+  translator has reviewed yet, and every Ukrainian page and both documents say
+  so. The English text governs. Corrections from readers fluent in Ukrainian
+  are welcome through the corrections channel.
+
 ### Added — Arabic translation
 - **The whole site in Arabic at `/ar`, set right to left.** Every page has an
   Arabic counterpart at the same path under `/ar`, with the same anchors and

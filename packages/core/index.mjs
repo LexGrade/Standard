@@ -70,6 +70,17 @@ export const REGISTER_LABELS = {
     why: 'لماذا',
     distinctions: ['يختلف عن', 'العلاقة مع'],
   },
+  uk: {
+    section: '## ВИЗНАЧЕННЯ ПРИЙОМІВ',
+    category: 'Категорія',
+    tier: 'Рівень',
+    definition: 'Визначення',
+    example: 'приклад',
+    antiPattern: 'антиприклад',
+    requirements: 'вимоги',
+    why: 'чому це',
+    distinctions: ['відмінність від', 'співвідношення з'],
+  },
 };
 
 /**
